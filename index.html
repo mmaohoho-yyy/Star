@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的知识库</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 头部区域 -->
+  <header class="header">
+    <div class="header__logo">
+      <span class="header__logo-icon" id="logoIcon">📚</span>
+      <span class="header__logo-text" id="logoText">我的知识库</span>
+    </div>
+    <div class="header__search">
+      <span class="header__search-icon">🔍</span>
+      <input 
+        type="text" 
+        class="header__search-input" 
+        id="searchInput" 
+        placeholder="搜索标题、标签、备注..."
+      >
+    </div>
+  </header>
+
+  <!-- 主导航 -->
+  <nav class="nav-tabs">
+    <button class="nav-tab nav-tab--active" data-tab="knowledge">📚 知识库</button>
+    <button class="nav-tab" data-tab="inspiration">💡 灵光一现</button>
+    <button class="nav-tab" data-tab="works">📁 作品集</button>
+  </nav>
+
+  <!-- 子分类筛选 -->
+  <div class="subcategory-filter" id="subcategoryFilter">
+    <!-- 由 JS 动态生成 -->
+  </div>
+
+  <!-- 内容区域 -->
+  <main class="content">
+    <div class="content__grid" id="contentGrid">
+      <!-- 由 JS 动态生成 -->
+    </div>
+  </main>
+
+  <!-- 视频区域 -->
+  <section class="videos-section">
+    <div class="content">
+      <div class="videos-section__header">
+        <h2 class="videos-section__title">🎬 收藏视频</h2>
+      </div>
+      <div class="videos-section__scroll" id="videosScroll">
+        <!-- 由 JS 动态生成 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 漂浮图标区域 -->
+  <div class="floating-icons">
+    <div class="floating-icons__panel" id="recentLinksPanel">
+      <h3 class="floating-icons__panel-title">⏱️ 近期访问</h3>
+      <ul class="floating-icons__list" id="recentLinksList">
+        <div class="floating-icons__empty">暂无访问记录</div>
+      </ul>
+    </div>
+    <button class="floating-icons__trigger" id="floatingTrigger">📌</button>
+  </div>
+
+  <!-- 备注编辑模态框 -->
+  <div class="modal" id="noteModal">
+    <div class="modal__content">
+      <div class="modal__header">
+        <h3 class="modal__title">编辑备注</h3>
+        <button class="modal__close" id="modalClose">✕</button>
+      </div>
+      <form class="modal__form" id="noteForm">
+        <div>
+          <label class="modal__label" for="noteInput">备注内容</label>
+          <textarea 
+            class="modal__textarea" 
+            id="noteInput" 
+            placeholder="添加你的备注..."
+          ></textarea>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="modal__btn modal__btn--cancel" id="modalCancel">取消</button>
+          <button type="submit" class="modal__btn modal__btn--save">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // 内嵌数据，用于预览和离线使用
+    var INITIAL_DATA = {
+      "profile": {
+        "name": "小明",
+        "logo": "📚"
+      },
+      "knowledge": [
+        {
+          "id": 1,
+          "title": "酷营专访 | 木塔与天空创始人虞佳乐",
+          "category": "微信收藏",
+          "tags": ["营地教育", "户外活动"],
+          "note": "酷营内容，需要后续单独整理",
+          "link": "https://example.com/article1",
+          "date": "2026-04-15"
+        },
+        {
+          "id": 2,
+          "title": "2026 plant b · 春季场 | 180+品牌集结",
+          "category": "微信收藏",
+          "tags": ["活动", "展会"],
+          "note": "",
+          "link": "https://example.com/article2",
+          "date": "2026-04-14"
+        },
+        {
+          "id": 3,
+          "title": "【TED演讲】如何掌控你的自由时间",
+          "category": "视频",
+          "tags": ["时间管理", "效率", "TED"],
+          "note": "重要观点：时间是有弹性的",
+          "link": "https://example.com/video1",
+          "date": "2026-04-12"
+        },
+        {
+          "id": 4,
+          "title": "《深度工作》读书笔记",
+          "category": "知识文章",
+          "tags": ["读书笔记", "专注力"],
+          "note": "核心观点：在无干扰状态下进行专业活动",
+          "link": "https://example.com/article3",
+          "date": "2026-04-10"
+        },
+        {
+          "id": 5,
+          "title": "《原子习惯》- 细微改变带来巨大成效",
+          "category": "书籍",
+          "tags": ["习惯养成", "自我提升"],
+          "note": "让它显而易见、有吸引力、简单易行、令人满足",
+          "link": "https://example.com/book1",
+          "date": "2026-04-08"
+        },
+        {
+          "id": 6,
+          "title": "五一荒野生存实验室 | 3天2晚独立探险",
+          "category": "微信收藏",
+          "tags": ["营地教育", "户外"],
+          "note": "",
+          "link": "https://example.com/article4",
+          "date": "2026-04-05"
+        }
+      ],
+      "inspiration": [
+        {
+          "id": 1,
+          "title": "创意想法：做一个个人知识库工具",
+          "category": "创意想法",
+          "tags": ["产品", "工具"],
+          "content": "想把散落在微信、飞书、Notion的知识整理到一个地方，做一个漂亮的知识库页面",
+          "date": "2026-04-15"
+        },
+        {
+          "id": 2,
+          "title": "尝试：用静态网页托管个人项目",
+          "category": "待尝试",
+          "tags": ["技术", "Vercel"],
+          "content": "Vercel 免费托管静态网页，试试看效果如何",
+          "date": "2026-04-14"
+        },
+        {
+          "id": 3,
+          "title": "触动：简洁的设计最有力量",
+          "category": "触动图片",
+          "tags": ["设计", "审美"],
+          "content": "schoolhouse.world 的设计风格很打动我，简洁、清新、有呼吸感",
+          "date": "2026-04-13"
+        }
+      ],
+      "works": [
+        {
+          "id": 1,
+          "title": "Q1项目总结报告",
+          "description": "2026年第一季度工作总结报告，包含项目进展、数据分析、下季度规划",
+          "link": "#",
+          "date": "2026-04-10"
+        },
+        {
+          "id": 2,
+          "title": "用户调研分析文档",
+          "description": "针对目标用户群体的调研分析，包含用户画像、痛点分析、改进建议",
+          "link": "#",
+          "date": "2026-04-05"
+        }
+      ],
+      "videos": [
+        {
+          "id": 1,
+          "title": "如何高效学习",
+          "thumbnail": "",
+          "link": "#",
+          "duration": "12:30"
+        },
+        {
+          "id": 2,
+          "title": "时间管理技巧",
+          "thumbnail": "",
+          "link": "#",
+          "duration": "8:45"
+        },
+        {
+          "id": 3,
+          "title": "产品设计思维",
+          "thumbnail": "",
+          "link": "#",
+          "duration": "15:20"
+        }
+      ],
+      "recentLinks": []
+    };
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
