@@ -3,10 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>我的知识库</title>
+  <title>意象星河</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- 漂浮装饰元素 -->
+  <div class="floating-decorations">
+    <div class="floating-circle floating-circle--1">✦</div>
+    <div class="floating-circle floating-circle--2">✧</div>
+    <div class="floating-circle floating-circle--3">★</div>
+    <div class="floating-circle floating-circle--4">☆</div>
+    <div class="floating-circle floating-circle--5">✦</div>
+    <div class="floating-circle floating-circle--6">✧</div>
+    <div class="floating-circle floating-circle--7">★</div>
+    <div class="floating-circle floating-circle--8">☆</div>
+  </div>
+  
   <!-- 头部区域 -->
   <header class="header">
     <div class="header__logo">
@@ -26,9 +38,9 @@
 
   <!-- 主导航 -->
   <nav class="nav-tabs">
-    <button class="nav-tab nav-tab--active" data-tab="knowledge">📚 知识库</button>
-    <button class="nav-tab" data-tab="inspiration">💡 灵光一现</button>
-    <button class="nav-tab" data-tab="works">📁 作品集</button>
+    <button class="nav-tab nav-tab--active" data-tab="knowledge">💫 知识星云</button>
+    <button class="nav-tab" data-tab="inspiration">✨ 星辰花火</button>
+    <button class="nav-tab" data-tab="works">🌠 星河流淌</button>
   </nav>
 
   <!-- 子分类筛选 -->
@@ -36,12 +48,32 @@
     <!-- 由 JS 动态生成 -->
   </div>
 
-  <!-- 内容区域 -->
-  <main class="content">
-    <div class="content__grid" id="contentGrid">
-      <!-- 由 JS 动态生成 -->
-    </div>
-  </main>
+  <!-- 主内容区域（侧边栏 + 内容） -->
+  <div class="main-layout">
+    <!-- 知识库侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__header">
+        <h3 class="sidebar__title">快捷入口</h3>
+      </div>
+      <nav class="sidebar__nav">
+        <a href="https://zalehuehl5h.aiforce.cloud/app/app_4jxe5bvak5fru?mode=sidebar-semi" 
+           target="_blank" 
+           class="sidebar__link sidebar__link--external">
+          <span class="sidebar__link-icon">📱</span>
+          <span class="sidebar__link-text">微信收藏汇总文档</span>
+          <span class="sidebar__link-arrow">↗</span>
+        </a>
+        <!-- 后续可以添加更多链接 -->
+      </nav>
+    </aside>
+  
+    <!-- 内容区域 -->
+    <main class="content" id="mainContent">
+      <div class="content__grid" id="contentGrid">
+        <!-- 由 JS 动态生成 -->
+      </div>
+    </main>
+  </div>
 
   <!-- 视频区域 -->
   <section class="videos-section">
@@ -90,12 +122,55 @@
     </div>
   </div>
 
+  <!-- 密码验证模态框 -->
+  <div class="modal" id="passwordModal">
+    <div class="modal__content modal__content--sm">
+      <div class="modal__header">
+        <h3 class="modal__title">🔒 内容已加密</h3>
+        <button class="modal__close" id="passwordModalClose">✕</button>
+      </div>
+      <form class="modal__form" id="passwordForm">
+        <div>
+          <label class="modal__label" for="passwordInput">请输入密码</label>
+          <input 
+            type="password" 
+            class="modal__input" 
+            id="passwordInput" 
+            placeholder="输入访问密码..."
+            autocomplete="off"
+          >
+          <p class="modal__error" id="passwordError"></p>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="modal__btn modal__btn--cancel" id="passwordCancel">取消</button>
+          <button type="submit" class="modal__btn modal__btn--save">解锁</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 受保护内容展示模态框 -->
+  <div class="modal" id="protectedContentModal">
+    <div class="modal__content modal__content--lg">
+      <div class="modal__header">
+        <h3 class="modal__title" id="protectedTitle">内容标题</h3>
+        <button class="modal__close" id="protectedContentClose">✕</button>
+      </div>
+      <div class="modal__body" id="protectedContent">
+        <!-- 受保护内容将在这里显示 -->
+      </div>
+      <div class="modal__footer">
+        <a href="#" class="modal__btn modal__btn--link" id="protectedLink" target="_blank">查看原文 ↗</a>
+      </div>
+    </div>
+  </div>
+
   <script>
     // 内嵌数据，用于预览和离线使用
     var INITIAL_DATA = {
       "profile": {
-        "name": "小明",
-        "logo": "📚"
+        "name": "意象星河",
+        "logo": "✨"
       },
       "knowledge": [
         {
@@ -151,6 +226,18 @@
           "note": "",
           "link": "https://example.com/article4",
           "date": "2026-04-05"
+        },
+        {
+          "id": 100,
+          "title": "商业方案：产品规划书",
+          "category": "微信收藏",
+          "tags": ["商业", "机密"],
+          "note": "",
+          "link": "https://example.com/business-plan",
+          "date": "2026-04-17",
+          "protected": true,
+          "password": "123456",
+          "content": "这是受保护的商业方案内容...\n\n一、产品定位\n公司致力于打造国内领先的营地教育平台，专注于为8-18岁青少年提供高品质的户外探险与成长体验。\n\n二、市场分析\n营地教育市场规模持续增长，预计2026年将达到500亿元。随着家长对综合素质教育的重视，营地教育将成为教育行业的新蓝海。\n\n三、盈利模式\n1. 营地活动收费：基础营地项目每人3980元/期\n2. 定制化服务：企业团建、家庭定制等高端服务\n3. 周边产品：户外装备、教育周边\n4. 品牌授权：与学校、机构合作\n\n四、发展规划\n2026年：建立3个自营营地，学员突破5000人\n2027年：扩展至10个营地，启动线上课程平台\n2028年：完成A轮融资，估值过亿"
         }
       ],
       "inspiration": [
@@ -171,12 +258,22 @@
           "date": "2026-04-14"
         },
         {
-          "id": 3,
+          "id": 4,
           "title": "触动：简洁的设计最有力量",
           "category": "触动图片",
           "tags": ["设计", "审美"],
           "content": "schoolhouse.world 的设计风格很打动我，简洁、清新、有呼吸感",
           "date": "2026-04-13"
+        },
+        {
+          "id": 101,
+          "title": "私密灵感：年度商业计划",
+          "category": "创意想法",
+          "tags": ["商业", "机密"],
+          "content": "核心商业机密内容...\n\n市场洞察：营地教育正处于爆发期\n竞争优势：独特的课程体系+专业导师团队\n风险控制：建立完善的应急预案体系\n财务预测：首年营收目标500万",
+          "date": "2026-04-16",
+          "protected": true,
+          "password": "999888"
         }
       ],
       "works": [
@@ -193,6 +290,15 @@
           "description": "针对目标用户群体的调研分析，包含用户画像、痛点分析、改进建议",
           "link": "#",
           "date": "2026-04-05"
+        },
+        {
+          "id": 102,
+          "title": "商业合同模板",
+          "description": "核心合同模板，包含保密条款",
+          "content": "【机密文档】\n\n本合同为战略合作伙伴协议核心条款...\n\n一、合作内容\n双方将在营地教育领域深度合作，共同开发新课程体系。\n\n二、保密义务\n双方对本合同内容负有保密义务，未经对方书面同意，不得向第三方披露。\n\n三、收益分成\n甲方60%，乙方40%\n\n四、违约责任\n如一方违约，违约方需承担合同总额200%的违约金。",
+          "date": "2026-04-18",
+          "protected": true,
+          "password": "contract2026"
         }
       ],
       "videos": [

@@ -16,6 +16,8 @@ let appData = {
 let currentTab = 'knowledge';
 let currentSubcategory = '全部';
 let editingCard = null;
+let unlockedItems = new Set(); // 已解锁的条目ID
+let currentProtectedItem = null; // 当前正在解锁的条目ID
 
 // 子分类配置
 const subcategoryConfig = {
@@ -88,7 +90,7 @@ function loadFromLocalStorage() {
 function initPage() {
   // 设置 Logo 和标题
   document.getElementById('logoIcon').textContent = appData.profile.logo;
-  document.getElementById('logoText').textContent = `${appData.profile.name}的知识库`;
+  document.getElementById('logoText').textContent = appData.profile.name;
   
   // 绑定事件
   bindEvents();
@@ -98,6 +100,9 @@ function initPage() {
   renderContent();
   renderVideos();
   updateRecentLinksPanel();
+  
+  // 初始显示侧边栏（因为默认是知识库 Tab）
+  handleTabSwitch(currentTab);
 }
 
 /**
@@ -134,6 +139,49 @@ function bindEvents() {
   
   // 保存备注
   document.getElementById('noteForm').addEventListener('submit', saveNote);
+  
+  // 密码模态框事件
+  document.getElementById('passwordForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const password = document.getElementById('passwordInput').value;
+    
+    if (verifyPassword(currentProtectedItem, password)) {
+      unlockedItems.add(currentProtectedItem);
+      document.getElementById('passwordModal').classList.remove('modal--active');
+      showProtectedContent(currentProtectedItem);
+      renderContent();
+    } else {
+      document.getElementById('passwordError').textContent = '密码错误，请重试';
+    }
+  });
+  
+  // 关闭密码模态框
+  document.getElementById('passwordModalClose').addEventListener('click', () => {
+    document.getElementById('passwordModal').classList.remove('modal--active');
+  });
+  
+  document.getElementById('passwordCancel').addEventListener('click', () => {
+    document.getElementById('passwordModal').classList.remove('modal--active');
+  });
+  
+  // 点击外部关闭密码模态框
+  document.getElementById('passwordModal').addEventListener('click', (e) => {
+    if (e.target.id === 'passwordModal') {
+      document.getElementById('passwordModal').classList.remove('modal--active');
+    }
+  });
+  
+  // 关闭内容模态框
+  document.getElementById('protectedContentClose').addEventListener('click', () => {
+    document.getElementById('protectedContentModal').classList.remove('modal--active');
+  });
+  
+  // 点击外部关闭内容模态框
+  document.getElementById('protectedContentModal').addEventListener('click', (e) => {
+    if (e.target.id === 'protectedContentModal') {
+      document.getElementById('protectedContentModal').classList.remove('modal--active');
+    }
+  });
 }
 
 /**
@@ -153,6 +201,23 @@ function switchTab(tab) {
   
   // 渲染内容
   renderContent();
+  
+  // 控制侧边栏显示
+  handleTabSwitch(tab);
+}
+
+/**
+ * Tab 切换时控制侧边栏显示
+ */
+function handleTabSwitch(tabName) {
+  const sidebar = document.getElementById('sidebar');
+  
+  // 只有在知识库 Tab 时显示侧边栏
+  if (tabName === 'knowledge' && sidebar) {
+    sidebar.classList.add('sidebar--visible');
+  } else if (sidebar) {
+    sidebar.classList.remove('sidebar--visible');
+  }
 }
 
 /**
@@ -249,7 +314,8 @@ function renderContent() {
  * 渲染卡片
  */
 function renderCard(item) {
-  const tagsHtml = item.tags.map(() => `<span class="card__tag ${getTagColorClass()}">${item.tags[tagColors.indexOf(tagsHtml.length > 0 ? 'teal' : 'pink') % 5]}</span>`).join('');
+  const isProtected = item.protected;
+  const isUnlocked = unlockedItems.has(item.id);
   
   const actualTags = item.tags.map(tag => {
     colorIndex++;
@@ -274,6 +340,52 @@ function renderCard(item) {
   const editBtn = currentTab === 'knowledge' ? 
     `<button class="card__edit-btn">编辑备注</button>` : '';
   
+  // 受保护卡片的特殊渲染
+  if (isProtected && !isUnlocked) {
+    return `
+      <div class="card card--protected card--locked" data-id="${item.id}">
+        <div class="card__lock-badge">🔒 加密</div>
+        <div class="card__header">
+          <h3 class="card__title">${item.title}</h3>
+          <span class="card__date">${item.date}</span>
+        </div>
+        <div class="card__tags">
+          <span class="card__tag">${item.category}</span>
+          ${actualTags}
+        </div>
+        <p class="card__content" style="color: var(--text-light);">此内容需要密码解锁</p>
+        <div class="card__lock-overlay">
+          <button class="card__lock-btn" onclick="openPasswordModal(${item.id})">
+            🔑 点击解锁
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  
+  // 已解锁的受保护卡片
+  if (isProtected && isUnlocked) {
+    return `
+      <div class="card card--protected card--unlocked" data-id="${item.id}">
+        <div class="card__unlocked-badge">🔓 已解锁</div>
+        <div class="card__header">
+          <h3 class="card__title">${item.title}</h3>
+          <span class="card__date">${item.date}</span>
+        </div>
+        <div class="card__tags">
+          <span class="card__tag">${item.category}</span>
+          ${actualTags}
+        </div>
+        ${contentHtml}
+        <div class="card__footer">
+          ${item.link && item.link !== '#' ? `<a href="${item.link}" class="card__link" target="_blank" rel="noopener">查看原文 →</a>` : '<span></span>'}
+          ${editBtn}
+        </div>
+      </div>
+    `;
+  }
+  
+  // 普通卡片
   return `
     <div class="card" data-id="${item.id}">
       <div class="card__header">
@@ -425,6 +537,60 @@ function saveNote(e) {
   
   closeModal();
   renderContent();
+}
+
+/**
+ * 打开密码输入框
+ */
+function openPasswordModal(itemId) {
+  currentProtectedItem = itemId;
+  document.getElementById('passwordModal').classList.add('modal--active');
+  document.getElementById('passwordInput').value = '';
+  document.getElementById('passwordError').textContent = '';
+  document.getElementById('passwordInput').focus();
+}
+
+/**
+ * 查找条目
+ */
+function findItem(itemId) {
+  for (const type of ['knowledge', 'inspiration', 'works']) {
+    const item = appData[type].find(i => i.id === itemId);
+    if (item) return item;
+  }
+  return null;
+}
+
+/**
+ * 验证密码
+ */
+function verifyPassword(itemId, password) {
+  const item = findItem(itemId);
+  if (!item || !item.protected) return false;
+  
+  // 简单密码验证
+  return item.password === password;
+}
+
+/**
+ * 显示受保护内容
+ */
+function showProtectedContent(itemId) {
+  const item = findItem(itemId);
+  if (!item) return;
+  
+  document.getElementById('protectedTitle').textContent = item.title;
+  document.getElementById('protectedContent').textContent = item.content || item.note || '暂无详细内容';
+  
+  const linkEl = document.getElementById('protectedLink');
+  if (item.link && item.link !== '#') {
+    linkEl.href = item.link;
+    linkEl.style.display = 'inline-flex';
+  } else {
+    linkEl.style.display = 'none';
+  }
+  
+  document.getElementById('protectedContentModal').classList.add('modal--active');
 }
 
 /**
